@@ -1,0 +1,1155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Task Tracker | Dashboard</title>
+
+    <style>
+        :root {
+            --bg: #0b1120;
+            --sidebar: #111a2e;
+            --panel: #151f35;
+            --panel-light: #1b2942;
+            --border: #293750;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --blue: #3b82f6;
+            --blue-hover: #2563eb;
+            --green: #22c55e;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input, textarea, select {
+            font: inherit;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 38px;
+            padding: 0 10px;
+        }
+
+        .brand span {
+            color: var(--blue);
+        }
+
+        .nav-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            padding: 13px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: white;
+            background: #1d355d;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .user-info {
+            padding: 12px;
+            margin-bottom: 12px;
+            background: var(--panel);
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .user-info strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .user-info small {
+            color: var(--muted);
+            text-transform: capitalize;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 245px;
+            width: calc(100% - 245px);
+            padding: 32px;
+            max-width: 1800px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 7px 13px;
+            background: #1d355d;
+            color: #93c5fd;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-hover);
+        }
+
+        .btn-secondary {
+            background: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-danger {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+
+        .btn-small {
+            padding: 7px 10px;
+            font-size: 12px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: #7f1d1d;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-container {
+            margin-bottom: 22px;
+        }
+
+        .flash-message {
+            background: #173b30;
+            border: 1px solid #247653;
+            color: #bbf7d0;
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        /* SUMMARY CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+        }
+
+        .stat-card.total {
+            border-left: 4px solid var(--blue);
+        }
+
+        .stat-card.pending {
+            border-left: 4px solid var(--yellow);
+        }
+
+        .stat-card.progress {
+            border-left: 4px solid #a78bfa;
+        }
+
+        .stat-card.completed {
+            border-left: 4px solid var(--green);
+        }
+
+        /* SECTIONS */
+
+        .section {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 24px;
+            margin-bottom: 25px;
+            scroll-margin-top: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .section-header h2 {
+            font-size: 19px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        /* FORMS */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 13px;
+            background: #0e1729;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.13);
+        }
+
+        textarea.form-control {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            margin-top: 18px;
+        }
+
+        /* SEARCH */
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .clear-link {
+            color: #93c5fd;
+            font-size: 13px;
+            align-self: center;
+        }
+
+        .clear-link:hover {
+            text-decoration: underline;
+        }
+
+        /* TABLES */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #1b2942;
+            color: #cbd5e1;
+            font-size: 12px;
+            text-align: left;
+            padding: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid var(--border);
+            color: #e2e8f0;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #19263d;
+        }
+
+        .task-title {
+            font-weight: 700;
+            color: white;
+        }
+
+        .description-cell {
+            min-width: 250px;
+            max-width: 450px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .status-form {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 115px;
+        }
+
+        .status-select {
+            padding: 7px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #0e1729;
+            color: white;
+            width: 100%;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            color: #fcd34d;
+            background: #422f0c;
+        }
+
+        .status-in-progress {
+            color: #c4b5fd;
+            background: #35265f;
+        }
+
+        .status-completed {
+            color: #86efac;
+            background: #143b2b;
+        }
+
+        .overdue {
+            color: #fca5a5;
+            font-weight: 700;
+            display: block;
+            margin-top: 6px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .action-buttons a {
+            color: #93c5fd;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .action-buttons a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            color: var(--muted);
+            text-align: center;
+            padding: 30px 15px;
+            font-size: 14px;
+        }
+
+        .employee-name {
+            font-weight: 600;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+            }
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .nav-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .nav-links a {
+                padding: 9px 11px;
+            }
+
+            .nav-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px 14px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .section {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-form {
+                flex-wrap: wrap;
+            }
+
+            .search-form input {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            TEAM<span>TRACKER</span>
+        </div>
+
+        <p class="nav-label">MAIN MENU</p>
+
+        <nav class="nav-links">
+
+            <a href="#overview" class="active">Dashboard</a>
+
+            {% if session.get('role') == 'admin' %}
+                <a href="#employees">Employees</a>
+                <a href="#create-task">Create Task</a>
+            {% endif %}
+
+            <a href="#tasks">All Tasks</a>
+            <a href="{{ url_for('main.report') }}">Reports</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="user-info">
+                <strong>{{ session.get('username') }}</strong>
+                <small>{{ session.get('role') }}</small>
+            </div>
+
+            <form action="{{ url_for('main.logout') }}" method="POST">
+                <button type="submit" class="btn logout-btn">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p class="subtitle">
+                    Welcome back! Manage and track your team's tasks.
+                </p>
+            </div>
+
+            <span class="role-badge">
+                {{ session.get('role') }}
+            </span>
+
+        </header>
+
+
+        <!-- FLASH MESSAGES -->
+
+        <div class="flash-container">
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+        </div>
+
+
+        <!-- CALCULATE STATISTICS -->
+
+        {% set stats = namespace(total=0, pending=0, progress=0, completed=0) %}
+
+        {% for task in tasks %}
+            {% set stats.total = stats.total + 1 %}
+
+            {% if task.status == 'Pending' %}
+                {% set stats.pending = stats.pending + 1 %}
+            {% elif task.status == 'In Progress' %}
+                {% set stats.progress = stats.progress + 1 %}
+            {% elif task.status == 'Completed' %}
+                {% set stats.completed = stats.completed + 1 %}
+            {% endif %}
+        {% endfor %}
+
+
+        <!-- DASHBOARD CARDS -->
+
+        <section id="overview" class="stats-grid">
+
+            <div class="stat-card total">
+                <p>Total Tasks</p>
+                <h2>{{ stats.total }}</h2>
+            </div>
+
+            <div class="stat-card pending">
+                <p>Pending Tasks</p>
+                <h2>{{ stats.pending }}</h2>
+            </div>
+
+            <div class="stat-card progress">
+                <p>In Progress</p>
+                <h2>{{ stats.progress }}</h2>
+            </div>
+
+            <div class="stat-card completed">
+                <p>Completed</p>
+                <h2>{{ stats.completed }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- ADMIN SECTIONS -->
+
+        {% if session.get('role') == 'admin' %}
+
+
+        <!-- ADD EMPLOYEE -->
+
+        <section class="section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Add New Employee</h2>
+                    <p class="section-description">
+                        Add a new team member to your organization.
+                    </p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('main.add_employee') }}" method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="employee_name">Employee Name</label>
+
+                        <input
+                            type="text"
+                            id="employee_name"
+                            name="employee_name"
+                            class="form-control"
+                            placeholder="Enter employee name"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        + Add Employee
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- EMPLOYEES LIST -->
+
+        <section class="section" id="employees">
+
+            <div class="section-header">
+                <div>
+                    <h2>Employees</h2>
+                    <p class="section-description">
+                        Manage your team members.
+                    </p>
+                </div>
+            </div>
+
+            {% if employees %}
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Employee Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for employee in employees %}
+
+                                <tr>
+
+                                    <td>{{ employee.employee_id }}</td>
+
+                                    <td class="employee-name">
+                                        {{ employee.employee_name }}
+                                    </td>
+
+                                    <td>
+
+                                        <form
+                                            action="{{ url_for('main.delete_employee', employee_id=employee.employee_id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this employee?');"
+                                        >
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-danger btn-small"
+                                            >
+                                                Delete Employee
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    No employees available.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- CREATE TASK -->
+
+        <section class="section" id="create-task">
+
+            <div class="section-header">
+                <div>
+                    <h2>Create New Task</h2>
+                    <p class="section-description">
+                        Assign a new task to an employee.
+                    </p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('main.add_task') }}" method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="task_title">Task Title</label>
+
+                        <input
+                            type="text"
+                            id="task_title"
+                            name="task_title"
+                            class="form-control"
+                            placeholder="Enter task title"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="assigned_to">Assign Employee</label>
+
+                        <select
+                            id="assigned_to"
+                            name="assigned_to"
+                            class="form-control"
+                            required
+                        >
+
+                            <option value="">Select Employee</option>
+
+                            {% for employee in employees %}
+
+                                <option value="{{ employee.employee_id }}">
+                                    {{ employee.employee_name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="description">Task Description</label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            class="form-control"
+                            maxlength="2000"
+                            placeholder="Enter task description..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deadline">Deadline</label>
+
+                        <input
+                            type="date"
+                            id="deadline"
+                            name="deadline"
+                            class="form-control"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn btn-primary">
+                        + Create Task
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- SEARCH TASKS -->
+
+        <section class="section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Search Tasks</h2>
+                    <p class="section-description">
+                        Find tasks by title or employee name.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                action="{{ url_for('main.dashboard') }}"
+                method="GET"
+                class="search-form"
+            >
+
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search by task title or employee name..."
+                    value="{{ search }}"
+                >
+
+                <button type="submit" class="btn btn-primary">
+                    Search
+                </button>
+
+                <a
+                    href="{{ url_for('main.dashboard') }}"
+                    class="clear-link"
+                >
+                    Clear Search
+                </a>
+
+            </form>
+
+        </section>
+
+
+        <!-- ALL TASKS -->
+
+        <section class="section" id="tasks">
+
+            <div class="section-header">
+                <div>
+                    <h2>All Tasks</h2>
+                    <p class="section-description">
+                        View and manage your assigned tasks.
+                    </p>
+                </div>
+
+                <span class="role-badge">
+                    {{ stats.total }} Tasks
+                </span>
+
+            </div>
+
+
+            {% if tasks %}
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Task Title</th>
+                                <th>Description</th>
+                                <th>Assigned Employee</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+
+                                {% if session.get('role') == 'admin' %}
+                                    <th>Actions</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for task in tasks %}
+
+                                <tr>
+
+                                    <td>{{ task.task_id }}</td>
+
+                                    <td class="task-title">
+                                        {{ task.task_title }}
+                                    </td>
+
+                                    <td class="description-cell">
+                                        {{ task.description or 'No description' }}
+                                    </td>
+
+                                    <td>
+                                        {{ task.employee.employee_name }}
+                                    </td>
+
+                                    <td>
+
+                                        {{ task.deadline }}
+
+                                        {% if task.deadline < today and task.status != 'Completed' %}
+
+                                            <span class="overdue">
+                                                Overdue
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <form
+                                            action="{{ url_for('main.update_status', task_id=task.task_id) }}"
+                                            method="POST"
+                                            class="status-form"
+                                        >
+
+                                            <select
+                                                name="status"
+                                                class="status-select"
+                                            >
+
+                                                <option
+                                                    value="Pending"
+                                                    {% if task.status == 'Pending' %}selected{% endif %}
+                                                >
+                                                    Pending
+                                                </option>
+
+                                                <option
+                                                    value="In Progress"
+                                                    {% if task.status == 'In Progress' %}selected{% endif %}
+                                                >
+                                                    In Progress
+                                                </option>
+
+                                                <option
+                                                    value="Completed"
+                                                    {% if task.status == 'Completed' %}selected{% endif %}
+                                                >
+                                                    Completed
+                                                </option>
+
+                                            </select>
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-primary btn-small"
+                                            >
+                                                Update Status
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+
+                                    {% if session.get('role') == 'admin' %}
+
+                                        <td>
+
+                                            <div class="action-buttons">
+
+                                                <a href="{{ url_for('main.edit_task', task_id=task.task_id) }}">
+                                                    Edit Task
+                                                </a>
+
+                                                <form
+                                                    action="{{ url_for('main.delete_task', task_id=task.task_id) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Are you sure you want to delete this task?');"
+                                                >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-danger btn-small"
+                                                    >
+                                                        Delete
+                                                    </button>
+
+                                                </form>
+
+                                            </div>
+
+                                        </td>
+
+                                    {% endif %}
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    No tasks available. Create a new task or try another search.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <p style="text-align:center; color:#64748b; font-size:12px; padding:15px;">
+            Team Task Tracker | Task Management Dashboard
+        </p>
+
+    </main>
+
+</div>
+
+</body>
+</html>

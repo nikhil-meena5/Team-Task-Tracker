@@ -1,0 +1,12 @@
+venv/
+.venv/
+.env
+instance/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.DS_Store
+Thumbs.db
+backup/
+screenshots_list.txt

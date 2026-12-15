@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task - Team Task Tracker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .edit-container {
+            width: 100%;
+            max-width: 650px;
+            background: #151f32;
+            border: 1px solid #26344d;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 28px;
+            color: #f8fafc;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 13px 14px;
+            background: #0b1425;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f8fafc;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        select option {
+            background: #151f32;
+            color: #f8fafc;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button, .back-btn {
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        button {
+            flex: 1;
+            border: none;
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-btn {
+            background: #26344d;
+            color: #cbd5e1;
+            border: 1px solid #3b4a63;
+        }
+
+        .back-btn:hover {
+            background: #334155;
+        }
+
+        @media (max-width: 500px) {
+            .edit-container {
+                padding: 23px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="edit-container">
+
+        <div class="heading">
+            <h1>Edit Task</h1>
+            <p>Update task information and assignment details.</p>
+        </div>
+
+        <form action="{{ url_for('main.edit_task', task_id=task.task_id) }}" method="POST">
+
+            <div class="form-group">
+                <label for="task_title">Task Title</label>
+                <input
+                    type="text"
+                    id="task_title"
+                    name="task_title"
+                    value="{{ task.task_title }}"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    maxlength="2000"
+                >{{ task.description or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="assigned_to">Assign Employee</label>
+                <select name="assigned_to" id="assigned_to" required>
+
+                    {% for employee in employees %}
+                        <option
+                            value="{{ employee.employee_id }}"
+                            {% if employee.employee_id == task.assigned_to %}selected{% endif %}
+                        >
+                            {{ employee.employee_name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="deadline">Deadline</label>
+                <input
+                    type="date"
+                    id="deadline"
+                    name="deadline"
+                    value="{{ task.deadline.strftime('%Y-%m-%d') }}"
+                    required
+                >
+            </div>
+
+            <div class="button-group">
+                <button type="submit">Save Changes</button>
+
+                <a href="{{ url_for('main.dashboard') }}" class="back-btn">
+                    Back to Dashboard
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</body>
+</html>
