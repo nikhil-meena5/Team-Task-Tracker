@@ -47,6 +47,7 @@ A web-based application built with Flask to help teams manage employees and trac
 - HTML
 - CSS
 - OpenPyXL
+- python-dotenv
 
 ## Project Structure
 
@@ -55,11 +56,11 @@ Team-Task-Tracker/
 │
 ├── app/
 │   ├── templates/
+│   ├── static/
 │   ├── models.py
 │   ├── routes.py
 │   └── __init__.py
 │
-├── backup/
 ├── screenshots/
 │   ├── login.png
 │   ├── dashboard.png
@@ -108,7 +109,25 @@ For Windows PowerShell:
 pip install -r requirements.txt
 ```
 
-### 6. Run the application
+### 6. Configure Environment Variables
+
+Create a `.env` file in the root project folder.
+
+Generate a secure secret key using:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Copy the generated key and add it to your `.env` file:
+
+```env
+SECRET_KEY=your-generated-secret-key
+```
+
+**Note:** Keep your `.env` file private. It is excluded from Git using `.gitignore` and should never be uploaded to GitHub.
+
+### 7. Run the application
 
 ```bash
 python run.py
@@ -150,7 +169,7 @@ The application uses SQLite to store employee, user and task information.
 
 ## Testing
 
-The application was tested for:
+The application was manually tested for:
 
 - Login with valid and invalid credentials.
 - Role-based access.
